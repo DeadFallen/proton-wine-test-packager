@@ -5,6 +5,7 @@ on:
     branches: [android-arm64ec-11-14]
     paths:
       - "scripts/package-winlator-android-wcp.sh"
+      - "build-scripts/winlator-wine-launcher.c"
       - "tests/test-package-winlator-android-wcp.sh"
       - ".github/workflows/test-winlator-android-wcp-packager.yml"
   workflow_dispatch:
