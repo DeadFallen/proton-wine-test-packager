@@ -13,6 +13,9 @@ VERSION="11-14.8"
 PACKAGE_VERSION="$VERSION-arm64ec"
 PACKAGE_NAME="proton-$VERSION-arm64ec-android.wcp"
 SOURCE_COMMIT="23ea0b02ace10ef0fe19e34d3ade6c421dce4ff8"
+PORT_BRANCH="android-arm64ec-11-14"
+REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PORT_COMMIT="${WINE_PORT_COMMIT:-$(git -C "$REPO_ROOT" rev-parse HEAD)}"
 ANDROID_TARGET="${ANDROID_TARGET:-aarch64-linux-android35}"
 NDK_VERSION="${NDK_VERSION:-27.3.13750724}"
 LLVM_MINGW_VERSION="${LLVM_MINGW_VERSION:-20250920}"
@@ -104,7 +107,9 @@ cat > "$ROOT/build-info.json" <<EOF
   "component": "Winlator Proton ARM64EC",
   "source_repository": "https://github.com/The412Banner/proton-wine",
   "source_branch": "banner-proton/11.14",
-  "source_commit": "$SOURCE_COMMIT",
+  "wine_base_commit": "$SOURCE_COMMIT",
+  "port_branch": "$PORT_BRANCH",
+  "port_commit": "$PORT_COMMIT",
   "android_target": "$ANDROID_TARGET",
   "android_ndk": "$NDK_VERSION",
   "llvm_mingw": "$LLVM_MINGW_VERSION",
