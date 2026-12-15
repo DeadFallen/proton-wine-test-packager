@@ -25,7 +25,7 @@ CONFLICT   dlls_ntdll_unix_signal_arm64.c.patch
 CONFLICT   dlls_ntdll_unix_thread.c.patch
 CONFLICT   dlls_ntdll_unix_unix_private.h.patch
 SKIPPED_DRM  dlls_ntdll_unix_fsync.c.patch
-CONFLICT   dlls_ntdll_unix_loader.c.patch
+PORTED_SELECTIVELY dlls_ntdll_unix_loader.c.patch
 CONFLICT   dlls_ntdll_unix_server.c.patch
 CONFLICT   dlls_ntdll_unix_sync.c.patch
 ALREADY_PRESENT dlls_ntdll_unix_virtual.c.patch
@@ -47,7 +47,7 @@ CONFLICT   dlls_winegstreamer_unixlib.c.patch
 ALREADY_PRESENT dlls_wineaaudio.drv_Makefile.in.patch
 ALREADY_PRESENT dlls_wineaaudio.drv_aaudio.c.patch
 ALREADY_PRESENT dlls_wineaaudio.drv_game_audio_capture_shared.h.patch
-CONFLICT   dlls_winepulse.drv_pulse.c.patch
+PORTED_WINLATOR   dlls_winepulse.drv_pulse.c.patch
 ALREADY_PRESENT dlls_winex11.drv_bitblt.c.patch
 CONFLICT   dlls_winex11.drv_keyboard.c.patch
 ALREADY_PRESENT dlls_winex11.drv_mouse.c.patch
@@ -84,4 +84,4 @@ CONFLICT   server_esync.c.patch
 CONFLICT   server_esync.h.patch
 ALREADY_PRESENT server_winstation.c.patch
 
-Summary: ALREADY_PRESENT=47, CONFLICT=29, SKIPPED_DRM=4
+Summary: ALREADY_PRESENT=47, CONFLICT=27, PORTED_SELECTIVELY=1, PORTED_WINLATOR=1, SKIPPED_DRM=4
