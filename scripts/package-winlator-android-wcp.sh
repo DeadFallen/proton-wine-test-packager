@@ -164,6 +164,9 @@ if [[ "${SKIP_ELF_CHECK:-0}" != "1" ]]; then
             if grep -Eq 'libc\.so\.6|libpthread\.so\.0|libdl\.so\.2|librt\.so\.1|ld-linux-aarch64\.so\.1|GLIBC_' <<<"$dynamic"; then
                 fail "glibc dependency found in Android payload: $file"
             fi
+            if grep -q 'libGL\.so\.1' <<<"$dynamic"; then
+                fail "link-only GLX probe leaked into runtime NEEDED: $file"
+            fi
             if grep -Eq 'RPATH|RUNPATH' <<<"$dynamic"; then
                 fail "RPATH/RUNPATH is forbidden in Android payload: $file"
             fi
