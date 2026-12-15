@@ -194,7 +194,7 @@ tar -tJf "$OUTPUT_DIR/$PACKAGE_NAME" | grep -Eq '(^|/)prefixPack\.txz$' || fail 
 tar -xJOf "$OUTPUT_DIR/$PACKAGE_NAME" ./prefixPack.txz > "$STAGE/prefixPack.txz"
 tar -tJf "$STAGE/prefixPack.txz" | grep -Eq '(^|/)\.wine/system\.reg$' || fail "system.reg missing from prefixPack"
 tar -tJf "$STAGE/prefixPack.txz" | grep -Eq '(^|/)\.wine/user\.reg$' || fail "user.reg missing from prefixPack"
-tar -tvJf "$OUTPUT_DIR/$PACKAGE_NAME" | grep -Fq "bin -> bin-arm64" || fail "bin -> bin-arm64 symlink missing"
+tar -tvJf "$OUTPUT_DIR/$PACKAGE_NAME" | grep -F "bin -> bin-arm64" >/dev/null || fail "bin -> bin-arm64 symlink missing"
 
 sha256sum "$OUTPUT_DIR/$PACKAGE_NAME" > "$OUTPUT_DIR/$PACKAGE_NAME.sha256"
 echo "Created Android Winlator WCP: $OUTPUT_DIR/$PACKAGE_NAME"
