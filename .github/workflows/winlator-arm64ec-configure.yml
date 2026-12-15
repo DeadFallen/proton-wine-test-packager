@@ -112,7 +112,8 @@ jobs:
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/winlator-configure-report"
-          if [[ -f config.log ]]; then cp config.log "$RUNNER_TEMP/winlator-configure-report/"; fi
+          if [[ -f config.log ]]; then cp config.log "$RUNNER_TEMP/winlator-configure-report/root-config.log"; fi
+          if [[ -f wine-tools/config.log ]]; then cp wine-tools/config.log "$RUNNER_TEMP/winlator-configure-report/native-tools-config.log"; fi
 
       - name: Upload configure diagnostics (not an installable package)
         if: always()
