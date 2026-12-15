@@ -1703,7 +1703,7 @@ void X11DRV_InitKeyboard( Display *display )
     key_mapping = XGetKeyboardMapping( display, min_keycode, max_keycode + 1 - min_keycode, &keysyms_per_keycode );
     if (!key_mapping)
     {
-        WARN("Failed to query X11 keyboard mapping\\n");
+        WARN("Failed to query X11 keyboard mapping\n");
         pthread_mutex_unlock( &kbd_mutex );
         return;
     }
