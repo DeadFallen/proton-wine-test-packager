@@ -665,8 +665,10 @@ static NTSTATUS pulse_process_attach(void *args)
     pthread_mutexattr_t attr;
 
     pthread_mutexattr_init(&attr);
+#ifndef __ANDROID__
     pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT);
     pthread_mutexattr_setrobust(&attr, PTHREAD_MUTEX_ROBUST);
+#endif
 
     if (pthread_mutex_init(&pulse_mutex, &attr) != 0)
         pthread_mutex_init(&pulse_mutex, NULL);
@@ -746,9 +748,13 @@ static NTSTATUS pulse_main_loop(void *args)
         return STATUS_SUCCESS;
     }
     NtSetEvent(params->event, NULL);
+#ifdef __ANDROID__
+    pa_mainloop_run(pulse_ml, &ret);
+#else
     pthread_cleanup_push(pulse_main_loop_thread_cleanup, NULL);
     pa_mainloop_run(pulse_ml, &ret);
     pthread_cleanup_pop(0);
+#endif
     pulse_main_loop_free();
     pulse_unlock();
 
@@ -6681,6 +6687,16 @@ static void pulse_add_stream_to_period(struct pulse_stream *stream)
     period->timer_last_time = pa_rtclock_now() + period->period;
     period->time_event = pa_context_rttime_new(pulse_ctx, period->timer_last_time,
             pa_streams_timer_cb, period);
+    if (!period->time_event)
+    {
+        WARN("Failed to create timer event, timer callbacks disabled.\\n");
+        list_remove(&stream->period_entry);
+        list_remove(&period->entry);
+        free(period->device);
+        free(period);
+        stream->period = NULL;
+        return;
+    }
     api = pa_mainloop_get_api(pulse_ml);
     api->time_set_destroy(period->time_event, pa_streams_timer_cb_destroy);
     TRACE("Created period %p, %s, %lld.\n", period, debugstr_a(period->device), (long long)period->period);
