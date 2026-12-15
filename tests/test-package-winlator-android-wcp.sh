@@ -52,7 +52,7 @@ PACKAGE="$OUT/proton-11-14.8-arm64ec-android.wcp"
 test -s "$PACKAGE"
 tar -tJf "$PACKAGE" | grep -Eq '^\./profile\.json$'
 tar -tJf "$PACKAGE" | grep -Eq '^\./prefixPack\.txz$'
-tar -tJf "$PACKAGE" | grep -Eq '^\./bin -> bin-arm64$'
+tar -tvJf "$PACKAGE" | grep -Fq "bin -> bin-arm64"
 tar -xJOf "$PACKAGE" ./profile.json | python3 -c '
 import json,sys
 p=json.load(sys.stdin)
