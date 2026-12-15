@@ -53,6 +53,7 @@ link_runtime() {
 # bundling any of its libraries into the component.
 link_runtime libpulse.so libpulse.so libpulse.so.0
 link_runtime libSDL2-2.0.so libSDL2-2.0.so libSDL2-2.0.so.0
+link_runtime libSDL2.so libSDL2-2.0.so
 link_runtime libfontconfig.so libfontconfig.so.1 libfontconfig.so.1.15.0
 link_runtime libfreetype.so libfreetype.so.6 libfreetype.so.6.20.2
 link_runtime libasound.so libasound.so.2 libasound.so.2.0.0 || true
@@ -69,6 +70,23 @@ link_runtime libXi.so libXi.so.6 libXi.so.6.1.0 || true
 # Keep headers from the Android build sysroot, but redirect every pkg-config
 # library search to the exact runtime libraries Winlator ships.
 shopt -s nullglob
+# Expose all versioned ImageFs SONAMEs through linker names. This is still a
+# link-only view: symlinks point back into ImageFs and no runtime files are copied.
+for candidate in "$RUNTIME_LIBDIR"/*.so "$RUNTIME_LIBDIR"/*.so.*; do
+    [[ -e "$candidate" ]] || continue
+    name="$(basename "$candidate")"
+    if [[ "$name" == *.so ]]; then
+        link_name="$name"
+    elif [[ "$name" =~ ^(.+\.so)\..+$ ]]; then
+        link_name="${BASH_REMATCH[1]}"
+    else
+        continue
+    fi
+    if [[ ! -e "$RUNTIME_LINK_DIR/$link_name" ]]; then
+        resolved="$(readlink -f "$candidate")"
+        [[ -n "$resolved" ]] && ln -s "$resolved" "$RUNTIME_LINK_DIR/$link_name"
+    fi
+done
 pc_files=("$TERMUXFS_ROOT"/lib/pkgconfig/*.pc "$TERMUXFS_ROOT"/share/pkgconfig/*.pc)
 (("${#pc_files[@]}" > 0)) || fail "TermuxFS pkg-config metadata is missing"
 for pc in "${pc_files[@]}"; do
@@ -119,7 +137,7 @@ export FONTCONFIG_LIBS="-L$RUNTIME_LINK_DIR -lfontconfig -lfreetype"
 export PULSE_CFLAGS="-I$TERMUXFS_ROOT/include"
 export PULSE_LIBS="-L$RUNTIME_LINK_DIR -lpulse"
 export SDL2_CFLAGS="-I$TERMUXFS_ROOT/include/SDL2"
-export SDL2_LIBS="-L$RUNTIME_LINK_DIR -lSDL2-2.0"
+export SDL2_LIBS="-L$RUNTIME_LINK_DIR"
 export ALSA_CFLAGS="-I$TERMUXFS_ROOT/include"
 export ALSA_LIBS="-L$RUNTIME_LINK_DIR -lasound"
 
