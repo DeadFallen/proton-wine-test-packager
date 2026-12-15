@@ -18,13 +18,13 @@ ALREADY_PRESENT dlls_nsiproxy.sys_ip.c.patch
 ALREADY_PRESENT dlls_nsiproxy.sys_ndis.c.patch
 CONFLICT   dlls_ntdll_Makefile.in.patch
 CONFLICT   dlls_ntdll_tests_exception.c.patch
-ALREADY_PRESENT dlls_ntdll_unix_fsync.h.patch
+SKIPPED_DRM  dlls_ntdll_unix_fsync.h.patch
 ALREADY_PRESENT dlls_ntdll_unix_process_relay.c.patch
 ALREADY_PRESENT dlls_ntdll_unix_process_relay.h.patch
 CONFLICT   dlls_ntdll_unix_signal_arm64.c.patch
 CONFLICT   dlls_ntdll_unix_thread.c.patch
 CONFLICT   dlls_ntdll_unix_unix_private.h.patch
-ALREADY_PRESENT dlls_ntdll_unix_fsync.c.patch
+SKIPPED_DRM  dlls_ntdll_unix_fsync.c.patch
 CONFLICT   dlls_ntdll_unix_loader.c.patch
 CONFLICT   dlls_ntdll_unix_server.c.patch
 CONFLICT   dlls_ntdll_unix_sync.c.patch
@@ -72,8 +72,8 @@ ALREADY_PRESENT programs_winebrowser_Makefile.in.patch
 ALREADY_PRESENT programs_winebrowser_main.c.patch
 ALREADY_PRESENT programs_winemenubuilder_winemenubuilder.c.patch
 CONFLICT   server_Makefile.in.patch
-ALREADY_PRESENT server_fsync.c.patch
-ALREADY_PRESENT server_fsync.h.patch
+SKIPPED_DRM  server_fsync.c.patch
+SKIPPED_DRM  server_fsync.h.patch
 CONFLICT   server_inproc_sync.c.patch
 ALREADY_PRESENT server_main.c.patch
 CONFLICT   server_thread.c.patch
@@ -84,4 +84,4 @@ CONFLICT   server_esync.c.patch
 CONFLICT   server_esync.h.patch
 ALREADY_PRESENT server_winstation.c.patch
 
-Summary: ALREADY_PRESENT=51, CONFLICT=29
+Summary: ALREADY_PRESENT=47, CONFLICT=29, SKIPPED_DRM=4
