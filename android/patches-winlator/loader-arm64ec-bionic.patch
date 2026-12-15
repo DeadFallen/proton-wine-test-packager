@@ -9,7 +9,7 @@ diff --git a/dlls/ntdll/unix/loader.c b/dlls/ntdll/unix/loader.c
      case IMAGE_FILE_MACHINE_AMD64: return "/x86_64-windows";
 +#endif
      case IMAGE_FILE_MACHINE_ARMNT: return "/arm-windows";
-@@ -2536,5 +2540,7 @@ static void start_main_thread(void)
+@@ -2536,6 +2540,8 @@ static void start_main_thread(void)
      set_thread_teb( teb );
  #endif
  
