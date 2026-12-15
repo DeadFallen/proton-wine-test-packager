@@ -1,0 +1,82 @@
+name: Seed Android patches on Proton Wine 11.14
+
+on:
+  push:
+    branches: [android-arm64ec-11-14]
+    paths:
+      - ".github/workflows/seed-android-port.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout exact Proton Wine 11.14 base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Checkout Android reference patch set
+        uses: actions/checkout@v4
+        with:
+          repository: DeadFallen/proton-wine-test-packager
+          ref: proton_11.0-android1
+          path: android-reference
+          fetch-depth: 1
+
+      - name: Import Android patches and apply what ports cleanly
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -a android-reference/android .
+          cp -a android-reference/build-scripts .
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+
+          root = pathlib.Path.cwd()
+          ref_script = root / "android-reference/build-scripts/build-step-apply-patches.sh"
+          patch_dir = root / "android/patches"
+          names = re.findall(r'"([^"]+\\.patch)"', ref_script.read_text(encoding="utf-8"))
+          rows = []
+          for name in names:
+              patch = patch_dir / name
+              check = subprocess.run(["git", "apply", "--check", str(patch)],
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+              if check.returncode == 0:
+                  subprocess.run(["git", "apply", str(patch)], check=True)
+                  rows.append((name, "CLEAN"))
+              else:
+                  rows.append((name, "CONFLICT"))
+          counts = {}
+          for _, status in rows:
+              counts[status] = counts.get(status, 0) + 1
+          report = [
+              "Android patch seed audit",
+              "Base: The412Banner/proton-wine banner-proton/11.14",
+              "Commit: 23ea0b02ace10ef0fe19e34d3ade6c421dce4ff8",
+              f"Reference patch count: {len(names)}",
+              "",
+          ]
+          report.extend(f"{status:10} {name}" for name, status in rows)
+          report.extend(["", "Summary: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))])
+          (root / "android-patch-audit.txt").write_text("\\n".join(report) + "\\n", encoding="utf-8")
+          print("\\n".join(report))
+          PY
+          rm -rf android-reference
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Seed Android ARM64EC patches on Proton Wine 11.14 [skip ci]"
+          git push origin HEAD:android-arm64ec-11-14
+
+      - name: Upload seed report
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64ec-11-14-seed-report
+          path: android-patch-audit.txt
+          if-no-files-found: error
+          retention-days: 30
