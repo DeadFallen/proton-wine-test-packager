@@ -5,6 +5,7 @@ on:
     branches: [android-arm64ec-11-14]
     paths:
       - "build-scripts/build-step-winlator-arm64ec.sh"
+      - "build-scripts/build-step0.sh"
       - "build-scripts/apply-winlator-patches.sh"
       - "android/patches-winlator/**"
       - ".github/workflows/winlator-arm64ec-configure.yml"
@@ -31,7 +32,7 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" /usr/local/lib/android
           sudo apt-get update
-          sudo apt-get install -y build-essential git wget curl unzip flex bison gettext autoconf automake libtool pkg-config zstd xz-utils binutils
+          sudo apt-get install -y build-essential gcc-multilib g++-multilib git wget curl unzip flex bison gettext autoconf automake libtool pkg-config zstd xz-utils binutils
           df -h /
 
       - name: Checkout exact Wine source branch
