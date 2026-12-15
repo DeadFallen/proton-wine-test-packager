@@ -1,20 +1,27 @@
 diff --git a/dlls/ntdll/unix/loader.c b/dlls/ntdll/unix/loader.c
 --- a/dlls/ntdll/unix/loader.c
 +++ b/dlls/ntdll/unix/loader.c
-@@ -280,1 +280,5 @@
--    case IMAGE_FILE_MACHINE_AMD64: return "/x86_64-windows";
+@@ -279,3 +279,7 @@ static const char *get_pe_dir( WORD machine )
+     case IMAGE_FILE_MACHINE_I386:  return "/i386-windows";
 +#ifdef __aarch64__
 +    case IMAGE_FILE_MACHINE_AMD64: return "/aarch64-windows";
 +#else
-+    case IMAGE_FILE_MACHINE_AMD64: return "/x86_64-windows";
+     case IMAGE_FILE_MACHINE_AMD64: return "/x86_64-windows";
 +#endif
-@@ -2536,1 +2540,3 @@
--    mallopt( M_PERTURB, 0xff );
+     case IMAGE_FILE_MACHINE_ARMNT: return "/arm-windows";
+@@ -2536,5 +2540,7 @@ static void start_main_thread(void)
+     set_thread_teb( teb );
+ #endif
+ 
 +#ifdef M_PERTURB
-+    mallopt( M_PERTURB, 0xff );
+     mallopt( M_PERTURB, 0xff );
 +#endif
-@@ -2546,1 +2552,3 @@
--    mallopt( M_PERTURB, 0 );
+     init_startup_info();
+     patch_redundant_packed_split_lock();
+@@ -2546,4 +2552,6 @@ static void start_main_thread(void)
+     load_wow64_ntdll( main_image_info.Machine );
+     load_apiset_dll();
 +#ifdef M_PERTURB
-+    mallopt( M_PERTURB, 0 );
+     mallopt( M_PERTURB, 0 );
 +#endif
+     server_init_process_done();
