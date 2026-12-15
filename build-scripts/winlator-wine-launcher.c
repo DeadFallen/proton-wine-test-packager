@@ -15,8 +15,9 @@ int main(int argc, char **argv)
     char *slash, *name;
     int i;
 
-    if (!getenv("WINE_USE_EGL"))
-        setenv("WINE_USE_EGL", "1", 0);
+    const char *use_egl = getenv("WINE_USE_EGL");
+    if (!use_egl || !*use_egl)
+        setenv("WINE_USE_EGL", "1", 1);
 
     length = readlink("/proc/self/exe", executable, sizeof(executable) - 1);
     if (length < 0 || (size_t)length >= sizeof(executable) - 1)
