@@ -67,8 +67,8 @@ jobs:
           ]
           report.extend(f"{status:10} {name}" for name, status in rows)
           report.extend(["", "Summary: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))])
-          (root / "android-patch-audit.txt").write_text("\n".join(report) + "\\n", encoding="utf-8")
-          print("\\n".join(report))
+          (root / "android-patch-audit.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
+          print("\n".join(report))
           PY
           rm -rf android-reference
           git config user.name "github-actions[bot]"
