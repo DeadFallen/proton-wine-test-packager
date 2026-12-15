@@ -1,0 +1,37 @@
+name: Generate Winlator keyboard compatibility patch
+
+on:
+  push:
+    branches: [android-arm64ec-11-14]
+    paths:
+      - "dlls/winex11.drv/keyboard.c"
+      - ".github/workflows/generate-winlator-keyboard-patch.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-winlator-keyboard-patch
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: android-arm64ec-11-14
+          fetch-depth: 1
+
+      - name: Generate reproducible patch against pinned Wine base
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 23ea0b02ace10ef0fe19e34d3ade6c421dce4ff8
+          git diff --no-ext-diff --no-color 23ea0b02ace10ef0fe19e34d3ade6c421dce4ff8 HEAD -- dlls/winex11.drv/keyboard.c > android/patches-winlator/x11-keyboard-core-mapping.patch
+          test -s android/patches-winlator/x11-keyboard-core-mapping.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/patches-winlator/x11-keyboard-core-mapping.patch
+          git commit -m "Add X11 core keyboard mapping patch for Winlator [skip ci]"
+          git push origin HEAD:android-arm64ec-11-14
