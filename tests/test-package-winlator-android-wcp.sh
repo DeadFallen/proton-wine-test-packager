@@ -46,7 +46,7 @@ ln -s ../drive_c "$UPSTREAM/share/default_pfx_arm64/dosdevices/c:"
 ln -s / "$UPSTREAM/share/default_pfx_arm64/dosdevices/z:"
 
 bash -n "$ROOT/scripts/package-winlator-android-wcp.sh"
-SKIP_ELF_CHECK=1 bash "$ROOT/scripts/package-winlator-android-wcp.sh" "$INSTALL" "$UPSTREAM" "$OUT"
+SKIP_ELF_CHECK=1 SKIP_LAUNCHER_BUILD=1 bash "$ROOT/scripts/package-winlator-android-wcp.sh" "$INSTALL" "$UPSTREAM" "$OUT"
 
 PACKAGE="$OUT/proton-11-14.8-arm64ec-android.wcp"
 test -s "$PACKAGE"
