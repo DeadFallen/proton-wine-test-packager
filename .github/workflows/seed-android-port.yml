@@ -51,11 +51,22 @@ jobs:
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
               if check.returncode == 0:
                   subprocess.run(["git", "apply", str(patch)], check=True)
+                  subprocess.run(["git", "add", "-A"], check=True)
                   rows.append((name, "CLEAN"))
+                  continue
+              reverse = subprocess.run(["git", "apply", "--reverse", "--check", str(patch)],
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+              if reverse.returncode == 0:
+                  rows.append((name, "ALREADY_PRESENT"))
+                  continue
+              threeway = subprocess.run(["git", "apply", "--3way", "--check", str(patch)],
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+              if threeway.returncode == 0:
+                  subprocess.run(["git", "apply", "--3way", str(patch)], check=True)
+                  subprocess.run(["git", "add", "-A"], check=True)
+                  rows.append((name, "THREE_WAY"))
               else:
-                  reverse = subprocess.run(["git", "apply", "--reverse", "--check", str(patch)],
-                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-                  rows.append((name, "ALREADY_PRESENT" if reverse.returncode == 0 else "CONFLICT"))
+                  rows.append((name, "CONFLICT"))
           counts = {}
           for _, status in rows:
               counts[status] = counts.get(status, 0) + 1
@@ -75,7 +86,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Seed Android ARM64EC patches on Proton Wine 11.14 [skip ci]"
+          git commit -m "Rebase remaining Android ARM64EC patches on Wine 11.14 [skip ci]"
           git push origin HEAD:android-arm64ec-11-14
 
       - name: Upload seed report
