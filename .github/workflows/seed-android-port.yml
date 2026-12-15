@@ -46,7 +46,7 @@ jobs:
           import pathlib, re, subprocess
 
           root = pathlib.Path.cwd()
-          ref_script = root / "android-reference/build-scripts/build-step-apply-patches.sh"
+          ref_script = root / "build-scripts/build-step-apply-patches.sh"
           patch_dir = root / "android/patches"
           names = re.findall(r'"([^"]+\.patch)"', ref_script.read_text(encoding="utf-8"))
           rows = []
