@@ -62,6 +62,9 @@ link_runtime libXrender.so libXrender.so.1 libXrender.so.1.3.0 || true
 link_runtime libXfixes.so libXfixes.so.3 libXfixes.so.3.1.0 || true
 link_runtime libXrandr.so libXrandr.so.2 libXrandr.so.2.2.0 || true
 link_runtime libvulkan.so libvulkan.so.1 libvulkan.so.1.4.315
+link_runtime libandroid-sysvshm.so libandroid-sysvshm.so
+link_runtime libXcursor.so libXcursor.so.1 libXcursor.so.1.0.2 || true
+link_runtime libXi.so libXi.so.6 libXi.so.6.1.0 || true
 
 # Keep headers from the Android build sysroot, but redirect every pkg-config
 # library search to the exact runtime libraries Winlator ships.
