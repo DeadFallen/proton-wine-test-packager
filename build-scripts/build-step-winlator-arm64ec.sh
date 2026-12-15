@@ -123,6 +123,8 @@ export SDL2_LIBS="-L$RUNTIME_LINK_DIR -lSDL2-2.0"
 export ALSA_CFLAGS="-I$TERMUXFS_ROOT/include"
 export ALSA_LIBS="-L$RUNTIME_LINK_DIR -lasound"
 
+export enable_wineandroid_drv=no
+
 if [[ "${1:-}" != "--configure" ]]; then
     echo "Usage: $0 --configure"
     exit 2
@@ -143,7 +145,6 @@ need_dir "$ROOT/wine-tools"
     --enable-win64 \
     --disable-win16 \
     --enable-nls \
-    --disable-amd_ags_x64 \
     --disable-tests \
     --with-alsa \
     --without-capi \
