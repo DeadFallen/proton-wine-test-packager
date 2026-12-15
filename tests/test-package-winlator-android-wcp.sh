@@ -50,11 +50,11 @@ SKIP_ELF_CHECK=1 SKIP_LAUNCHER_BUILD=1 bash "$ROOT/scripts/package-winlator-andr
 
 PACKAGE="$OUT/proton-11-14.8-arm64ec-android.wcp"
 test -s "$PACKAGE"
-tar -xJOf "$PACKAGE" ./bin-arm64/wine | grep -q "WINE_USE_EGL=1"
-tar -tJf "$PACKAGE" | grep -q "^./bin-arm64/wine.real$"
+tar -xJOf "$PACKAGE" ./bin-arm64/wine | grep -F "WINE_USE_EGL=1" >/dev/null
+tar -tJf "$PACKAGE" | grep -F "./bin-arm64/wine.real" >/dev/null
 tar -tJf "$PACKAGE" | grep -Eq '^\./profile\.json$'
 tar -tJf "$PACKAGE" | grep -Eq '^\./prefixPack\.txz$'
-tar -tvJf "$PACKAGE" | grep -Fq "bin -> bin-arm64"
+tar -tvJf "$PACKAGE" | grep -F "bin -> bin-arm64" >/dev/null
 tar -xJOf "$PACKAGE" ./profile.json | python3 -c '
 import json,sys
 p=json.load(sys.stdin)
@@ -66,6 +66,7 @@ assert p["wine"]["prefixPack"] == "prefixPack.txz"
 '
 tar -xJOf "$PACKAGE" ./prefixPack.txz | tar -tJf - | grep -Eq '^\.wine/system\.reg$'
 tar -xJOf "$PACKAGE" ./prefixPack.txz | tar -tJf - | grep -Eq '^\.wine/user\.reg$'
-! tar -xJOf "$PACKAGE" ./prefixPack.txz | tar -tJf - | grep -q 'system32/ntdll.dll'
+PREFIX_LIST="$(tar -xJOf "$PACKAGE" ./prefixPack.txz | tar -tJf -)"
+if grep -F "system32/ntdll.dll" <<<"$PREFIX_LIST" >/dev/null; then echo "builtins symlink leaked into prefixPack" >&2; exit 1; fi
 test -s "$PACKAGE.sha256"
 echo "Android WCP packaging self-test passed."
