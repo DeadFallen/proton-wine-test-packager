@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: android-arm64ec-11-14
+          ref: ${{ github.sha }}
           fetch-depth: 1
       - name: Run shell syntax and archive-layout tests
         run: bash tests/test-package-winlator-android-wcp.sh
