@@ -1,5 +1,7 @@
-#!/bin/sh
-mkdir wine-tools
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p wine-tools
 cd wine-tools
-../configure --without-x --without-gstreamer --without-vulkan --without-wayland
-make -j$(nproc) __tooldeps__ nls/all
+../configure --without-x --without-vulkan --without-wayland --disable-tests
+make -j"$(nproc)" __tooldeps__ nls/all
