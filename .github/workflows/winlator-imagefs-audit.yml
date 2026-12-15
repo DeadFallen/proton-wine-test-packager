@@ -1,0 +1,107 @@
+name: Audit Winlator ImageFs runtime dependencies
+
+on:
+  push:
+    branches: [android-arm64ec-11-14]
+    paths:
+      - ".github/workflows/winlator-imagefs-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagefs-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download the exact ImageFs used by Winlator 5.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p imagefs-parts rootfs
+          curl -fL --retry 4 --retry-all-errors \
+            https://raw.githubusercontent.com/stevenmx2/winlator-imagefs-v2/main/imagefs.tar.zst.00 \
+            -o imagefs-parts/imagefs.tar.zst.00
+          curl -fL --retry 4 --retry-all-errors \
+            https://raw.githubusercontent.com/stevenmx2/winlator-imagefs-v2/main/imagefs.tar.zst.01 \
+            -o imagefs-parts/imagefs.tar.zst.01
+          cat imagefs-parts/imagefs.tar.zst.00 imagefs-parts/imagefs.tar.zst.01 > imagefs.tar.zst
+          echo "7838756e6a05c91afff68f4bf12aa2780f815877753f8dd354e203e99b9caf8a  imagefs.tar.zst" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y zstd
+          tar --zstd -xf imagefs.tar.zst -C rootfs
+
+      - name: Build runtime dependency manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+
+          root = pathlib.Path("rootfs")
+          usr = root / "usr"
+          lib = usr / "lib"
+          if not lib.is_dir():
+              candidates = list(root.rglob("usr/lib"))
+              if not candidates:
+                  raise SystemExit("ImageFs archive does not contain usr/lib")
+              lib = candidates[0]
+              usr = lib.parent
+
+          lines = [
+              "Winlator 5.0 ImageFs dependency audit",
+              "Source: stevenmx2/winlator-imagefs-v2 main imagefs.tar.zst",
+              "SHA256: 7838756e6a05c91afff68f4bf12aa2780f815877753f8dd354e203e99b9caf8a",
+              f"usr root: {usr}",
+              f"library root: {lib}",
+              "",
+              "IMPORTANT RUNTIME LIBRARIES",
+          ]
+          important = ["libX11", "libXext", "libXrender", "libXfixes", "libXrandr",
+                       "libEGL", "libGLES", "libvulkan", "libpulse", "libasound",
+                       "libSDL2", "libfontconfig", "libfreetype", "libgst",
+                       "libandroid-sysvshm", "libc++_shared", "libffi", "libwayland"]
+          all_libs = sorted(p for p in lib.rglob("*.so*") if p.is_file() or p.is_symlink())
+          for key in important:
+              matches = [p for p in all_libs if key.lower() in p.name.lower()]
+              if matches:
+                  lines.append(key + ":")
+                  lines.extend("  " + str(p.relative_to(root)) + (" -> " + p.readlink().as_posix() if p.is_symlink() else "") for p in matches[:30])
+              else:
+                  lines.append(key + ": NOT FOUND")
+
+          lines += ["", "ELF SONAME / NEEDED INVENTORY"]
+          for p in all_libs:
+              if p.is_symlink():
+                  continue
+              result = subprocess.run(["readelf", "-d", str(p)], stdout=subprocess.PIPE,
+                                      stderr=subprocess.DEVNULL, text=True)
+              if result.returncode:
+                  continue
+              soname = re.search(r"\(SONAME\).*?\[(.*?)\]", result.stdout)
+              needed = re.findall(r"\(NEEDED\).*?\[(.*?)\]", result.stdout)
+              if soname or needed:
+                  lines.append(f"{p.relative_to(root)} | SONAME={soname.group(1) if soname else '-'} | NEEDED={','.join(needed)}")
+
+          lines += ["", "PKG-CONFIG INVENTORY"]
+          for p in sorted(usr.rglob("*.pc")):
+              if "pkgconfig" in str(p):
+                  lines.append(str(p.relative_to(root)))
+
+          lines += ["", "HEADER COUNTS"]
+          for folder in [usr / "include", usr / "local/include"]:
+              if folder.exists():
+                  lines.append(f"{folder.relative_to(root)}: {sum(1 for p in folder.rglob('*') if p.is_file())} files")
+
+          pathlib.Path("winlator-imagefs-manifest.txt").write_text("\n".join(lines) + "\n")
+          print("\n".join(lines[:100]))
+          PY
+
+      - name: Upload ImageFs dependency manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: winlator-imagefs-runtime-manifest
+          path: winlator-imagefs-manifest.txt
+          if-no-files-found: error
+          retention-days: 30
