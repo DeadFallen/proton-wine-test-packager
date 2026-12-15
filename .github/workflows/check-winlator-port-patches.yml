@@ -1,0 +1,24 @@
+name: Check Winlator-specific Wine port patches
+
+on:
+  push:
+    branches: [android-arm64ec-11-14]
+    paths:
+      - "android/patches-winlator/**"
+      - "build-scripts/apply-winlator-patches.sh"
+      - "build-scripts/check-winlator-patches.sh"
+      - ".github/workflows/check-winlator-port-patches.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: android-arm64ec-11-14
+          submodules: false
+      - name: Verify patch applies to exact Wine source
+        run: bash build-scripts/check-winlator-patches.sh
