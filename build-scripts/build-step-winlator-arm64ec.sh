@@ -100,6 +100,15 @@ done
 
 export PATH="$LLVM_MINGW_BIN:$TOOLCHAIN:$PATH"
 export CC="$TOOLCHAIN/$TARGET-clang"
+# Wine X11 OpenGL code is guarded by SONAME_LIBGL even on the EGL path.
+# This link-only probe enables that code without bundling a GLX runtime.
+GLX_STUB_SOURCE="${RUNNER_TEMP:-/tmp}/winlator-glx-link-stub.c"
+cat > "$GLX_STUB_SOURCE" <<'EOF'
+void *glXCreateContext(void) { return 0; }
+EOF
+"$CC" -shared -fPIC -Wl,-soname,libGL.so.1 -o "$RUNTIME_LINK_DIR/libGL.so" "$GLX_STUB_SOURCE"
+readelf -d "$RUNTIME_LINK_DIR/libGL.so" | grep -q "SONAME.*libGL.so.1" || fail "GLX link-only stub has wrong SONAME"
+echo "Created link-only libGL.so.1 probe; it will not be packaged."
 export CXX="$TOOLCHAIN/$TARGET-clang++"
 export AS="$CC"
 export AR="$TOOLCHAIN/llvm-ar"
