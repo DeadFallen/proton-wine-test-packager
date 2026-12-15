@@ -277,7 +277,11 @@ static const char *get_pe_dir( WORD machine )
     switch(machine)
     {
     case IMAGE_FILE_MACHINE_I386:  return "/i386-windows";
+#ifdef __aarch64__
+    case IMAGE_FILE_MACHINE_AMD64: return "/aarch64-windows";
+#else
     case IMAGE_FILE_MACHINE_AMD64: return "/x86_64-windows";
+#endif
     case IMAGE_FILE_MACHINE_ARMNT: return "/arm-windows";
     case IMAGE_FILE_MACHINE_ARM64: return "/aarch64-windows";
     default: return "";
@@ -2533,7 +2537,9 @@ static void start_main_thread(void)
     set_thread_teb( teb );
 #endif
 
+#ifdef M_PERTURB
     mallopt( M_PERTURB, 0xff );
+#endif
     init_startup_info();
     patch_redundant_packed_split_lock();
     *(ULONG_PTR *)&peb->CloudFileFlags = get_image_address();
@@ -2543,7 +2549,9 @@ static void start_main_thread(void)
     load_ntdll();
     load_wow64_ntdll( main_image_info.Machine );
     load_apiset_dll();
+#ifdef M_PERTURB
     mallopt( M_PERTURB, 0 );
+#endif
     server_init_process_done();
 }
 
