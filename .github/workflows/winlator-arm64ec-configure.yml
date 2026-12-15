@@ -30,7 +30,6 @@ jobs:
     steps:
       - name: Free disk space and install host tools
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
           sudo apt-get install -y --no-install-recommends build-essential gcc-multilib g++-multilib git wget curl unzip flex bison gettext autoconf automake libtool pkg-config zstd xz-utils binutils
           df -h /
 
