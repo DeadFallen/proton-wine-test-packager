@@ -22,7 +22,7 @@ The archive was downloaded, checksum-verified, extracted, and inspected with ELF
 | Android shared memory | `libandroid-sysvshm.so`, `libandroid-sysv-semaphore.so` |
 | C++ runtime | `libc++_shared.so` |
 
-ImageFs does **not** contain `libEGL` or `libGLES`; those are provided by Android's system/vendor graphics stack and are resolved through the system library path. It also has no Wayland libraries, which is not a problem for Winlator's X11 path.
+ImageFs does **not** contain `libEGL`, `libGLES`, or `libGL.so.1`; EGL/GLES are provided by Android's system/vendor graphics stack and are resolved through the system library path. The absence of `libGL.so.1` means GStreamer GL plugins must remain disabled, consistent with Winlator's existing `WINE_GST_NO_GL=1` environment. It also has no Wayland libraries, which is not a problem for Winlator's X11 path.
 
 The ImageFs archive contains runtime libraries and pkg-config metadata, but no development headers. The Android build still needs a matching header/sysroot source. The build should link against the exact ImageFs runtime libraries where possible, using TermuxFS/NDK headers only as a compile-time sysroot.
 
