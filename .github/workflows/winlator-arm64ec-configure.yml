@@ -28,8 +28,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
-      - name: Free disk space and install host tools
+      - name: Install host tools
         run: |
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential gcc-multilib g++-multilib git wget curl unzip flex bison gettext autoconf automake libtool pkg-config zstd xz-utils binutils
           df -h /
 
@@ -107,13 +108,17 @@ jobs:
           export WINLATOR_OUTPUT_DIR="$RUNNER_TEMP/winlator-configure-report"
           bash build-scripts/build-step-winlator-arm64ec.sh --configure
 
+      - name: Collect configure diagnostics
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/winlator-configure-report"
+          if [[ -f config.log ]]; then cp config.log "$RUNNER_TEMP/winlator-configure-report/"; fi
+
       - name: Upload configure diagnostics (not an installable package)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: winlator-android-arm64ec-configure-report
-          path: |
-            ${{ runner.temp }}/winlator-configure-report/
-            config.log
+          path: ${{ runner.temp }}/winlator-configure-report/
           if-no-files-found: warn
           retention-days: 14
