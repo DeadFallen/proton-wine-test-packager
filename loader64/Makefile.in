@@ -1,6 +1,7 @@
 PARENTSRC = ../loader
 
 SOURCES = \
+	process_relay.c \
 	main.c \
 	preloader.c \
 	preloader_mac.c
@@ -11,7 +12,7 @@ UNIX_CFLAGS = -fPIE
 
 preloader_EXTRADEFS = -fno-builtin
 
-wine64_OBJS = main.o
+wine64_OBJS = main.o process_relay.o
 wine64_DEPS = $(WINELOADER_DEPENDS)
 wine64_LDFLAGS = $(WINELOADER_LDFLAGS) $(LDEXECFLAGS) $(PTHREAD_LIBS)
 
