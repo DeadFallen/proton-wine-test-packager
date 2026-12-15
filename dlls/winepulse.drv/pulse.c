@@ -6689,7 +6689,7 @@ static void pulse_add_stream_to_period(struct pulse_stream *stream)
             pa_streams_timer_cb, period);
     if (!period->time_event)
     {
-        WARN("Failed to create timer event, timer callbacks disabled.\\n");
+        WARN("Failed to create timer event, timer callbacks disabled.\n");
         list_remove(&stream->period_entry);
         list_remove(&period->entry);
         free(period->device);
