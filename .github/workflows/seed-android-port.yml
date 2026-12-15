@@ -40,7 +40,7 @@ jobs:
           root = pathlib.Path.cwd()
           ref_script = root / "android-reference/build-scripts/build-step-apply-patches.sh"
           patch_dir = root / "android/patches"
-          names = re.findall(r'"([^"]+\\.patch)"', ref_script.read_text(encoding="utf-8"))
+          names = re.findall(r'"([^"]+\.patch)"', ref_script.read_text(encoding="utf-8"))
           rows = []
           for name in names:
               patch = patch_dir / name
@@ -63,7 +63,7 @@ jobs:
           ]
           report.extend(f"{status:10} {name}" for name, status in rows)
           report.extend(["", "Summary: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items()))])
-          (root / "android-patch-audit.txt").write_text("\\n".join(report) + "\\n", encoding="utf-8")
+          (root / "android-patch-audit.txt").write_text("\n".join(report) + "\\n", encoding="utf-8")
           print("\\n".join(report))
           PY
           rm -rf android-reference
