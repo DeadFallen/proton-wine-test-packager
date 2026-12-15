@@ -53,13 +53,20 @@ OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 cp -a "$INSTALL_ROOT/bin/." "$ROOT/bin-arm64/"
 # Default to Winlator EGL on the Redmi 14C Mali target; explicit user overrides remain honored.
 mv "$ROOT/bin-arm64/wine" "$ROOT/bin-arm64/wine.real"
-cat > "$ROOT/bin-arm64/wine" <<'EOF'
+if [[ "${SKIP_LAUNCHER_BUILD:-0}" == "1" ]]; then
+    cat > "$ROOT/bin-arm64/wine" <<'EOF'
 #!/system/bin/sh
 if [ -z "$WINE_USE_EGL" ]; then export WINE_USE_EGL=1; fi
 SCRIPT_DIR="${0%/*}"
 [ "$SCRIPT_DIR" = "$0" ] && SCRIPT_DIR="."
 exec "$SCRIPT_DIR/wine.real" "$@"
 EOF
+else
+    NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+    NDK_CC="$NDK_BIN/$ANDROID_TARGET-clang"
+    need_file "$NDK_CC"
+    "$NDK_CC" -O2 -fPIE -pie -Wl,-z,max-page-size=16384 -o "$ROOT/bin-arm64/wine" "$REPO_ROOT/build-scripts/winlator-wine-launcher.c"
+fi
 chmod 755 "$ROOT/bin-arm64/wine"
 cp -a "$INSTALL_ROOT/lib/." "$ROOT/lib/"
 cp -a "$INSTALL_ROOT/share/." "$ROOT/share/"
@@ -128,6 +135,7 @@ cat > "$ROOT/build-info.json" <<EOF
   "opengl_backend": "EGL (Winlator)",
   "wine_use_egl_default": true,
   "glx_link_stub_packaged": false,
+  "wine_launcher": "native Android Bionic argv0-preserving launcher",
   "linux_runtime_included": false
 }
 EOF
@@ -165,6 +173,8 @@ if [[ "${SKIP_ELF_CHECK:-0}" != "1" ]]; then
         fi
     done < <(find "$ROOT/bin-arm64" "$ROOT/lib" -type f -print0)
 
+    launcher_interpreter="$(readelf -l "$ROOT/bin-arm64/wine" | sed -n "s/.*Requesting program interpreter: \\([^]]*\\)].*/\\1/p")"
+    [[ "$launcher_interpreter" == "/system/bin/linker64" ]] || fail "unexpected launcher interpreter: $launcher_interpreter"
     interpreter="$(readelf -l "$ROOT/bin-arm64/wine.real" | sed -n 's/.*Requesting program interpreter: \([^]]*\)].*/\1/p')"
     [[ "$interpreter" == "/system/bin/linker64" ]] || fail "unexpected Android ELF interpreter: $interpreter"
 fi
