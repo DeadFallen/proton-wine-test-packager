@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: winlator-arm64ec-configure
+  group: winlator-arm64ec-configure-v2
   cancel-in-progress: true
 
 jobs:
