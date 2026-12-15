@@ -1,0 +1,120 @@
+name: Winlator Android ARM64EC configure preflight
+
+on:
+  push:
+    branches: [android-arm64ec-11-14]
+    paths:
+      - "build-scripts/build-step-winlator-arm64ec.sh"
+      - "build-scripts/apply-winlator-patches.sh"
+      - "android/patches-winlator/**"
+      - ".github/workflows/winlator-arm64ec-configure.yml"
+      - "configure.ac"
+      - "dlls/**"
+      - "server/**"
+      - "include/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winlator-arm64ec-configure
+  cancel-in-progress: true
+
+jobs:
+  configure:
+    name: Android Bionic + Winlator ImageFs configure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Free disk space and install host tools
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" /usr/local/lib/android
+          sudo apt-get update
+          sudo apt-get install -y build-essential git wget curl unzip flex bison gettext autoconf automake libtool pkg-config zstd xz-utils binutils
+          df -h /
+
+      - name: Checkout exact Wine source branch
+        uses: actions/checkout@v4
+        with:
+          ref: android-arm64ec-11-14
+          fetch-depth: 0
+
+      - name: Install Android NDK r27d
+        run: |
+          mkdir -p "$HOME/Android/Sdk/ndk"
+          curl -fL --retry 5 --retry-delay 3 \
+            https://dl.google.com/android/repository/android-ndk-r27d-linux.zip \
+            -o "$RUNNER_TEMP/android-ndk-r27d-linux.zip"
+          unzip -q "$RUNNER_TEMP/android-ndk-r27d-linux.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/android-ndk-r27d" "$HOME/Android/Sdk/ndk/27.3.13750724"
+          rm -f "$RUNNER_TEMP/android-ndk-r27d-linux.zip"
+
+      - name: Install LLVM-MinGW ARM64EC toolchain
+        run: |
+          mkdir -p "$HOME/toolchains"
+          curl -fL --retry 5 --retry-delay 3 \
+            https://github.com/bylaws/llvm-mingw/releases/download/20250920/llvm-mingw-20250920-ucrt-ubuntu-22.04-x86_64.tar.xz \
+            -o "$RUNNER_TEMP/llvm-mingw.tar.xz"
+          tar -xf "$RUNNER_TEMP/llvm-mingw.tar.xz" -C "$HOME/toolchains"
+          rm -f "$RUNNER_TEMP/llvm-mingw.tar.xz"
+
+      - name: Download TermuxFS headers and pkg-config metadata
+        run: |
+          mkdir -p "$HOME/termuxfs/aarch64"
+          curl -fL --retry 5 --retry-delay 3 \
+            https://github.com/GameNative/termux-on-gha/releases/download/build-20260218/termuxfs-aarch64.tar \
+            -o "$RUNNER_TEMP/termuxfs-aarch64.tar"
+          tar -xf "$RUNNER_TEMP/termuxfs-aarch64.tar" -C "$HOME/termuxfs/aarch64"
+          rm -f "$RUNNER_TEMP/termuxfs-aarch64.tar"
+          test -d "$HOME/termuxfs/aarch64/data/data/com.termux/files/usr/include"
+          test -d "$HOME/termuxfs/aarch64/data/data/com.termux/files/usr/lib/pkgconfig"
+
+      - name: Download and verify Winlator 5.0 ImageFs runtime
+        run: |
+          mkdir -p "$HOME/winlator-imagefs"
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 5 --retry-delay 3 \
+            https://raw.githubusercontent.com/stevenmx2/winlator-imagefs-v2/main/imagefs.tar.zst.00 \
+            -o imagefs.tar.zst.00
+          curl -fL --retry 5 --retry-delay 3 \
+            https://raw.githubusercontent.com/stevenmx2/winlator-imagefs-v2/main/imagefs.tar.zst.01 \
+            -o imagefs.tar.zst.01
+          cat imagefs.tar.zst.00 imagefs.tar.zst.01 > imagefs.tar.zst
+          echo "7838756e6a05c91afff68f4bf12aa2780f815877753f8dd354e203e99b9caf8a  imagefs.tar.zst" | sha256sum -c -
+          zstd -t imagefs.tar.zst
+          zstd -dc imagefs.tar.zst | tar -xf - -C "$HOME/winlator-imagefs"
+          test -d "$HOME/winlator-imagefs/usr/lib"
+          test -f "$HOME/winlator-imagefs/usr/lib/libpulse.so"
+          test -f "$HOME/winlator-imagefs/usr/lib/libvulkan.so.1"
+          rm -f imagefs.tar.zst.00 imagefs.tar.zst.01 imagefs.tar.zst
+          df -h /
+
+      - name: Apply only the reviewed Winlator-specific patches
+        run: bash build-scripts/apply-winlator-patches.sh
+
+      - name: Generate Wine configure files
+        run: bash build-scripts/build-step0-autogen.sh
+
+      - name: Build native Wine helper tools on the CI host
+        run: bash build-scripts/build-step0.sh
+
+      - name: Configure Android ARM64EC Wine against Winlator runtime
+        run: |
+          export ANDROID_NDK_HOME="$HOME/Android/Sdk/ndk/27.3.13750724"
+          export LLVM_MINGW_ROOT="$HOME/toolchains/llvm-mingw-20250920-ucrt-ubuntu-22.04-x86_64"
+          export TERMUXFS_ROOT="$HOME/termuxfs/aarch64/data/data/com.termux/files/usr"
+          export WINLATOR_IMAGEFS_ROOT="$HOME/winlator-imagefs"
+          export WINLATOR_OUTPUT_DIR="$RUNNER_TEMP/winlator-configure-report"
+          bash build-scripts/build-step-winlator-arm64ec.sh --configure
+
+      - name: Upload configure diagnostics (not an installable package)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: winlator-android-arm64ec-configure-report
+          path: |
+            ${{ runner.temp }}/winlator-configure-report/
+            config.log
+          if-no-files-found: warn
+          retention-days: 14
