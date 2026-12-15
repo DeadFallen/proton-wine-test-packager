@@ -1,7 +1,7 @@
 diff --git a/dlls/winepulse.drv/pulse.c b/dlls/winepulse.drv/pulse.c
 --- a/dlls/winepulse.drv/pulse.c
 +++ b/dlls/winepulse.drv/pulse.c
-@@ -664,9 +664,11 @@ static NTSTATUS pulse_process_attach(void *args)
+@@ -664,8 +664,10 @@ static NTSTATUS pulse_process_attach(void *args)
      pthread_mutexattr_t attr;
  
      pthread_mutexattr_init(&attr);
@@ -12,7 +12,7 @@ diff --git a/dlls/winepulse.drv/pulse.c b/dlls/winepulse.drv/pulse.c
  
      if (pthread_mutex_init(&pulse_mutex, &attr) != 0)
          pthread_mutex_init(&pulse_mutex, NULL);
-@@ -746,9 +748,13 @@ static NTSTATUS pulse_main_loop(void *args)
+@@ -746,8 +746,12 @@ static NTSTATUS pulse_main_loop(void *args)
      }
      NtSetEvent(params->event, NULL);
 +#ifdef __ANDROID__
@@ -25,7 +25,7 @@ diff --git a/dlls/winepulse.drv/pulse.c b/dlls/winepulse.drv/pulse.c
      pulse_main_loop_free();
      pulse_unlock();
  
-@@ -6679,8 +6685,18 @@ static void pulse_add_stream_to_period(struct pulse_stream *stream)
+@@ -6679,5 +6685,15 @@ static void pulse_add_stream_to_period(struct pulse_stream *stream)
      period->time_event = pa_context_rttime_new(pulse_ctx, period->timer_last_time,
              pa_streams_timer_cb, period);
 +    if (!period->time_event)
