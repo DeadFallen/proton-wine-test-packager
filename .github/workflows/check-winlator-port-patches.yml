@@ -8,6 +8,7 @@ on:
       - "build-scripts/apply-winlator-patches.sh"
       - "build-scripts/check-winlator-patches.sh"
       - ".github/workflows/check-winlator-port-patches.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
