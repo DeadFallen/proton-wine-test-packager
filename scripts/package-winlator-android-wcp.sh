@@ -51,6 +51,16 @@ mkdir -p "$OUTPUT_DIR" "$ROOT/bin-arm64" "$ROOT/lib" "$ROOT/share" "$PREFIX_ROOT
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 
 cp -a "$INSTALL_ROOT/bin/." "$ROOT/bin-arm64/"
+# Default to Winlator EGL on the Redmi 14C Mali target; explicit user overrides remain honored.
+mv "$ROOT/bin-arm64/wine" "$ROOT/bin-arm64/wine.real"
+cat > "$ROOT/bin-arm64/wine" <<'EOF'
+#!/system/bin/sh
+if [ -z "$WINE_USE_EGL" ]; then export WINE_USE_EGL=1; fi
+SCRIPT_DIR="${0%/*}"
+[ "$SCRIPT_DIR" = "$0" ] && SCRIPT_DIR="."
+exec "$SCRIPT_DIR/wine.real" "$@"
+EOF
+chmod 755 "$ROOT/bin-arm64/wine"
 cp -a "$INSTALL_ROOT/lib/." "$ROOT/lib/"
 cp -a "$INSTALL_ROOT/share/." "$ROOT/share/"
 
@@ -115,6 +125,9 @@ cat > "$ROOT/build-info.json" <<EOF
   "llvm_mingw": "$LLVM_MINGW_VERSION",
   "winlator_imagefs_sha256": "$IMAGEFS_SHA256",
   "runtime_kind": "Android Bionic",
+  "opengl_backend": "EGL (Winlator)",
+  "wine_use_egl_default": true,
+  "glx_link_stub_packaged": false,
   "linux_runtime_included": false
 }
 EOF
@@ -152,7 +165,7 @@ if [[ "${SKIP_ELF_CHECK:-0}" != "1" ]]; then
         fi
     done < <(find "$ROOT/bin-arm64" "$ROOT/lib" -type f -print0)
 
-    interpreter="$(readelf -l "$ROOT/bin-arm64/wine" | sed -n 's/.*Requesting program interpreter: \([^]]*\)].*/\1/p')"
+    interpreter="$(readelf -l "$ROOT/bin-arm64/wine.real" | sed -n 's/.*Requesting program interpreter: \([^]]*\)].*/\1/p')"
     [[ "$interpreter" == "/system/bin/linker64" ]] || fail "unexpected Android ELF interpreter: $interpreter"
 fi
 
