@@ -50,6 +50,8 @@ SKIP_ELF_CHECK=1 bash "$ROOT/scripts/package-winlator-android-wcp.sh" "$INSTALL"
 
 PACKAGE="$OUT/proton-11-14.8-arm64ec-android.wcp"
 test -s "$PACKAGE"
+tar -xJOf "$PACKAGE" ./bin-arm64/wine | grep -q "WINE_USE_EGL=1"
+tar -tJf "$PACKAGE" | grep -q "^./bin-arm64/wine.real$"
 tar -tJf "$PACKAGE" | grep -Eq '^\./profile\.json$'
 tar -tJf "$PACKAGE" | grep -Eq '^\./prefixPack\.txz$'
 tar -tvJf "$PACKAGE" | grep -Fq "bin -> bin-arm64"
