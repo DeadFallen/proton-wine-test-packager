@@ -53,7 +53,9 @@ jobs:
                   subprocess.run(["git", "apply", str(patch)], check=True)
                   rows.append((name, "CLEAN"))
               else:
-                  rows.append((name, "CONFLICT"))
+                  reverse = subprocess.run(["git", "apply", "--reverse", "--check", str(patch)],
+                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                  rows.append((name, "ALREADY_PRESENT" if reverse.returncode == 0 else "CONFLICT"))
           counts = {}
           for _, status in rows:
               counts[status] = counts.get(status, 0) + 1
