@@ -108,6 +108,7 @@ void *glXCreateContext(void) { return 0; }
 EOF
 "$CC" -shared -fPIC -Wl,-soname,libGL.so.1 -o "$RUNTIME_LINK_DIR/libGL.so" "$GLX_STUB_SOURCE"
 readelf -d "$RUNTIME_LINK_DIR/libGL.so" | grep -q "SONAME.*libGL.so.1" || fail "GLX link-only stub has wrong SONAME"
+ln -sfn libGL.so "$RUNTIME_LINK_DIR/libGL.so.1"
 echo "Created link-only libGL.so.1 probe; it will not be packaged."
 export CXX="$TOOLCHAIN/$TARGET-clang++"
 export AS="$CC"
