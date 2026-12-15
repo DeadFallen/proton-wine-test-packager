@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: seed-android-port-11-14
+  cancel-in-progress: true
+
 jobs:
   seed:
     runs-on: ubuntu-24.04
@@ -17,7 +21,7 @@ jobs:
       - name: Checkout exact Proton Wine 11.14 base
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: android-arm64ec-11-14
           fetch-depth: 0
 
       - name: Checkout Android reference patch set
