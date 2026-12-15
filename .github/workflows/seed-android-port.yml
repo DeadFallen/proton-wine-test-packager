@@ -37,6 +37,11 @@ jobs:
           set -euo pipefail
           cp -a android-reference/android .
           cp -a android-reference/build-scripts .
+          rm -rf android-reference
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BASE_SHA="$(git rev-parse HEAD)"
+          export BASE_SHA
           python3 - <<'PY'
           import pathlib, re, subprocess
 
@@ -59,13 +64,16 @@ jobs:
               if reverse.returncode == 0:
                   rows.append((name, "ALREADY_PRESENT"))
                   continue
-              threeway = subprocess.run(["git", "apply", "--3way", "--check", str(patch)],
+              threeway = subprocess.run(["git", "apply", "--3way", str(patch)],
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
               if threeway.returncode == 0:
-                  subprocess.run(["git", "apply", "--3way", str(patch)], check=True)
                   subprocess.run(["git", "add", "-A"], check=True)
+                  subprocess.run(["git", "commit", "-m", f"checkpoint {name} [skip ci]"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=True)
                   rows.append((name, "THREE_WAY"))
               else:
+                  subprocess.run(["git", "reset", "--hard", "HEAD"], check=True,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                   rows.append((name, "CONFLICT"))
           counts = {}
           for _, status in rows:
@@ -82,9 +90,7 @@ jobs:
           (root / "android-patch-audit.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
           print("\n".join(report))
           PY
-          rm -rf android-reference
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git reset --soft "$BASE_SHA"
           git add -A
           git commit -m "Rebase remaining Android ARM64EC patches on Wine 11.14 [skip ci]"
           git push origin HEAD:android-arm64ec-11-14
